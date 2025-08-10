@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Nueva Guía</h3>
+<form method="post" class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label">Cliente</label>
+    <input name="cliente" class="form-control" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Destino (Texto adicional)</label>
+    <input name="destino" class="form-control" placeholder="Ej. Houston, TX" required>
+  </div>
+
+  <div class="col-md-2">
+    <label class="form-label">País</label>
+    <select class="form-select" name="pais" id="pais">
+      <option value="US" selected>US</option>
+      <option value="CA">CA</option>
+      <option value="MX">MX</option>
+      <option value="GT">GT</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">Código Postal</label>
+    <input name="codigo_postal" id="codigo_postal" class="form-control" placeholder="ZIP">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Ciudad</label>
+    <input name="ciudad" id="ciudad" class="form-control" placeholder="Auto" >
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Estado / Provincia</label>
+    <input name="estado" id="estado" class="form-control" placeholder="Auto" >
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label">Empresa de envío</label>
+    <select class="form-select" name="empresa_envio">
+      <option>DHL</option>
+      <option>FEDEX</option>
+      <option>ECONOMICO</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">Alto (cm)</label>
+    <input name="alto_cm" type="number" step="0.01" class="form-control" required>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">Ancho (cm)</label>
+    <input name="ancho_cm" type="number" step="0.01" class="form-control" required>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">Largo (cm)</label>
+    <input name="largo_cm" type="number" step="0.01" class="form-control" required>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label">Peso real (lb)</label>
+    <input name="peso_real_lb" type="number" step="0.01" class="form-control" required>
+  </div>
+
+  <div class="col-12">
+    <label class="form-label">Contenido del paquete (solo interno)</label>
+    <textarea name="contenido_interno" class="form-control" rows="3" placeholder="1 caja de Tabcin, 1 playera, ..."></textarea>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-success">Guardar guía</button>
+  </div>
+</form>
+
+<script>
+const pais = document.getElementById('pais');
+const cp = document.getElementById('codigo_postal');
+const ciudad = document.getElementById('ciudad');
+const estado = document.getElementById('estado');
+
+async function lookupZip() {
+  const country = pais.value || 'US';
+  const zip = (cp.value || '').trim();
+  if (!zip) return;
+  try {
+    const r = await fetch(`https://api.zippopotam.us/${country}/${zip}`);
+    if (!r.ok) { console.warn('ZIP no encontrado'); return; }
+    const data = await r.json();
+    if (data.places && data.places.length > 0) {
+      ciudad.value = data.places[0]['place name'] || '';
+      estado.value = data.places[0]['state'] || '';
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+cp.addEventListener('blur', lookupZip);
+</script>
+{% endblock %}

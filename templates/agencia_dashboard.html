@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+  <h3>Agencia - Mis Guías</h3>
+  <a class="btn btn-primary" href="/agencia/nueva">+ Nueva Guía</a>
+</div>
+<table class="table table-sm table-striped mt-3">
+  <thead><tr><th>#</th><th>Cliente</th><th>Destino</th><th>Empresa</th><th>Estado</th><th>Precio</th><th>PDF</th><th>Anular</th></tr></thead>
+  <tbody>
+    {% for g in guias %}
+    <tr>
+      <td>{{g.numero_guia}}</td>
+      <td>{{g.cliente}}</td>
+      <td>{{g.destino}}</td>
+      <td>{{g.empresa_envio}}</td>
+      <td>{% if g.voided %}<span class="badge bg-danger">Anulada</span>{% else %}<span class="badge bg-info">{{g.estado}}</span>{% endif %}</td>
+      <td>Q {{'%.2f'|format(g.precio_total)}}</td>
+      <td><a class="btn btn-outline-primary btn-sm" href="/agencia/guia/{{g.id}}/pdf" target="_blank">Ver</a></td>
+      <td>
+        {% if not g.voided and g.estado != 'Entregado' %}
+        <form method="post" action="/guia/{{g.id}}/anular" class="d-flex gap-2">
+          <input name="reason" class="form-control form-control-sm" placeholder="Motivo" required>
+          <button class="btn btn-sm btn-danger" onclick="return confirm('¿Confirmar anulación?')">Anular</button>
+        </form>
+        {% else %}-{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

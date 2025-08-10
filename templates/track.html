@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Rastreo de envío</h3>
+<div class="card">
+  <div class="card-body">
+    <h5 class="card-title">Guía: {{guia.numero_guia}}</h5>
+    <p>Cliente: {{guia.cliente}}</p>
+    <p>Destino: {{guia.destino}} | {{guia.ciudad}}, {{guia.estado}}, {{guia.pais}} (CP: {{guia.codigo_postal}})</p>
+    <p>Empresa: {{guia.empresa_envio}}</p>
+    <p>Estado actual:
+      {% if guia.voided %}<span class="badge bg-danger">Anulada</span>
+      {% else %}<span class="badge bg-info">{{guia.estado}}</span>{% endif %}
+    </p>
+    <h6>Historial</h6>
+    <ul>
+      {% for h in hist %}
+      <li>{{h.timestamp}} — {{h.estado}} {% if h.nota %} ({{h.nota}}) {% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
